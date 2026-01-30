@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JP RESIDENCY - User Login</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f0f5;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Decorative Watermark */
+  body::before {
+    content: "A";
+    font-size: 200px;
+    color: rgba(0,0,0,0.05);
+    position: absolute;
+    top: 30%;
+    left: 30%;
+    transform: rotate(-30deg);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 90%;
+    max-width: 700px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  h2 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 20px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  button {
+    padding: 15px;
+    width: 100%;
+    font-size: 18px;
+    background: #3498db;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  table, th, td {
+    border: 1px solid #ccc;
+    text-align: center;
+    padding: 8px;
+    border-radius: 6px;
+  }
+
+  th {
+    background: #3498db;
+    color: white;
+  }
+
+  #dashboard {display:none;}
+  footer {text-align:center; color:#2c3e50aa; margin-top:20px;}
+
+  @media(max-width:768px){
+    .container {padding:20px;}
+    button {font-size:16px; padding:12px;}
+    th, td {padding:5px; font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="loginForm">
+  <h2>User Login</h2>
+  <input type="text" id="regNumber" placeholder="Registration Number (JPXXXX)" required>
+  <input type="password" id="password" placeholder="Password" required>
+  <button onclick="loginUser()">Login</button>
+  <button onclick="window.location.href='index.html'">Back to Homepage</button>
+</div>
+
+<div class="container" id="dashboard">
+  <h2>Welcome, <span id="userName"></span></h2>
+
+  <h3>Personal Details</h3>
+  <p><strong>Registration Number:</strong> <span id="dashRegNumber"></span></p>
+  <p><strong>Full Name:</strong> <span id="dashFullName"></span></p>
+  <p><strong>Gender:</strong> <span id="dashGender"></span></p>
+  <p><strong>Phone:</strong> <span id="dashPhone"></span></p>
+  <p><strong>Email:</strong> <span id="dashEmail"></span></p>
+  <p><strong>Address:</strong> <span id="dashAddress"></span></p>
+
+  <h3>Payment Table</h3>
+  <table id="paymentTable">
+    <thead>
+      <tr>
+        <th>Month</th><th>Rent (₹)</th><th>Status</th><th>Payment Date</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Electric Bill</h3>
+  <table id="electricTable">
+    <thead>
+      <tr>
+        <th>Previous Reading</th><th>Current Reading</th><th>Rate/unit</th><th>Amount Paid</th><th>Payment Date</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <h3>Electric Bill Calculator</h3>
+  <input type="number" id="prevReading" placeholder="Previous Reading">
+  <input type="number" id="currReading" placeholder="Current Reading">
+  <input type="number" id="rateUnit" placeholder="Rate per Unit">
+  <button onclick="calculateElectric()">Calculate Electric Bill</button>
+  <p id="electricAmount"></p>
+
+  <button onclick="window.location.href='index.html'">Go to Homepage</button>
+</div>
+
+<footer>Live as a Family</footer>
+
+<script>
+  function loginUser(){
+    const reg = document.getElementById('regNumber').value.trim();
+    const pass = document.getElementById('password').value.trim();
+
+    if(!reg || !pass){alert("Please fill both fields"); return;}
+
+    // TODO: Fetch user from Firebase
+    // Simulated user for demo
+    const user = {
+      regNumber: reg,
+      fullname: "Aayushman Singh",
+      gender: "Male",
+      phone: "9942823314",
+      email: "example@gmail.com",
+      address: "Delhi, India",
+      roomRent: 5000,
+      prevElectric: 120,
+    };
+
+    if(pass!=="userpassword"){ // replace with real Firebase password check
+      alert("Incorrect password");
+      return;
+    }
+
+    // Show dashboard
+    document.getElementById('loginForm').style.display='none';
+    document.getElementById('dashboard').style.display='block';
+    document.getElementById('userName').textContent=user.fullname;
+    document.getElementById('dashRegNumber').textContent=user.regNumber;
+    document.getElementById('dashFullName').textContent=user.fullname;
+    document.getElementById('dashGender').textContent=user.gender;
+    document.getElementById('dashPhone').textContent=user.phone;
+    document.getElementById('dashEmail').textContent=user.email;
+    document.getElementById('dashAddress').textContent=user.address;
+
+    // Fill payment table
+    const months=["January","February","March","April","May","June","July","August","September","October","November","December"];
+    const payBody=document.querySelector("#paymentTable tbody");
+    payBody.innerHTML="";
+    months.forEach(month=>{
+      const row=document.createElement('tr');
+      row.innerHTML=`<td>${month}</td><td>${user.roomRent}</td><td>Not Paid</td><td>-</td>`;
+      payBody.appendChild(row);
+    });
+
+    // Fill electric table
+    const eBody=document.querySelector("#electricTable tbody");
+    eBody.innerHTML="";
+    const eRow=document.createElement('tr');
+    eRow.innerHTML=`<td>${user.prevElectric}</td><td></td><td></td><td></td><td></td>`;
+    eBody.appendChild(eRow);
+  }
+
+  function calculateElectric(){
+    const prev = Number(document.getElementById('prevReading').value);
+    const curr = Number(document.getElementById('currReading').value);
+    const rate = Number(document.getElementById('rateUnit').value);
+    if(isNaN(prev)||isNaN(curr)||isNaN(rate)){alert("Enter all values"); return;}
+    const amount=(curr-prev)*rate;
+    document.getElementById('electricAmount').textContent=`Electric Bill Amount: ₹${amount}`;
+  }
+</script>
+
+</body>
+</html>
