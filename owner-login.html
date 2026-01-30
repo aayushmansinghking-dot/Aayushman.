@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JP RESIDENCY - Owner Login</title>
+<style>
+  body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f0f0f5;
+    margin: 0;
+    padding: 0;
+    position: relative;
+  }
+
+  /* Decorative Watermark */
+  body::before {
+    content: "A";
+    font-size: 200px;
+    color: rgba(0,0,0,0.05);
+    position: absolute;
+    top: 30%;
+    left: 30%;
+    transform: rotate(-30deg);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    width: 95%;
+    max-width: 1000px;
+    margin: 50px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+  }
+
+  h2 {
+    text-align: center;
+    color: #2c3e50;
+    margin-bottom: 20px;
+  }
+
+  input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0 16px 0;
+    border-radius: 8px;
+    border: 1px solid #ccc;
+    font-size: 16px;
+  }
+
+  button {
+    padding: 12px;
+    width: 100%;
+    font-size: 18px;
+    background: #e67e22;
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    margin-top: 10px;
+    transition: all 0.3s ease;
+  }
+
+  button:hover {
+    background: #d35400;
+    transform: translateY(-2px);
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 20px;
+  }
+
+  table, th, td {
+    border: 1px solid #ccc;
+    text-align: center;
+    padding: 8px;
+  }
+
+  th {
+    background: #e67e22;
+    color: white;
+  }
+
+  #ownerDashboard {display:none;}
+  #userList {margin-top:20px;}
+  footer {text-align:center; color:#2c3e50aa; margin-top:20px;}
+
+  @media(max-width:768px){
+    .container {padding:20px;}
+    button {font-size:16px; padding:10px;}
+    th, td {padding:5px; font-size:12px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="container" id="ownerLoginForm">
+  <h2>Owner Login</h2>
+  <input type="password" id="ownerPassword" placeholder="Enter Owner Password" required>
+  <button onclick="loginOwner()">Login</button>
+  <button onclick="window.location.href='index.html'">Back to Homepage</button>
+</div>
+
+<div class="container" id="ownerDashboard">
+  <h2>Owner Dashboard</h2>
+  <h3>Registered Users</h3>
+  <div id="userList"></div>
+
+  <div id="editUser" style="display:none;">
+    <h3>Edit User: <span id="editUserName"></span></h3>
+    <input type="text" id="editFullName" placeholder="Full Name">
+    <input type="text" id="editPhone" placeholder="Phone">
+    <input type="text" id="editEmail" placeholder="Email">
+    <input type="number" id="editRoomRent" placeholder="Room Rent">
+    <button onclick="saveChanges()">Save Changes</button>
+    <button onclick="hideEdit()">Close</button>
+  </div>
+
+  <button onclick="window.location.href='index.html'">Back to Homepage</button>
+</div>
+
+<footer>Live as a Family</footer>
+
+<script>
+  const ownerPass = "AMS";
+
+  const sampleUsers = [
+    {reg:"JP1234", name:"Aayushman Singh", phone:"9942823314", email:"example@gmail.com", roomRent:5000},
+    {reg:"JP5678", name:"Rahul Sharma", phone:"9876543210", email:"rahul@gmail.com", roomRent:6000}
+  ];
+
+  function loginOwner(){
+    const pass = document.getElementById('ownerPassword').value;
+    if(pass!==ownerPass){alert("Incorrect Password"); return;}
+    document.getElementById('ownerLoginForm').style.display='none';
+    document.getElementById('ownerDashboard').style.display='block';
+    loadUsers();
+  }
+
+  function loadUsers(){
+    const listDiv = document.getElementById('userList');
+    listDiv.innerHTML="";
+    sampleUsers.forEach((user,i)=>{
+      const btn = document.createElement('button');
+      btn.textContent=`${user.reg} - ${user.name}`;
+      btn.style.width='100%';
+      btn.style.margin='5px 0';
+      btn.onclick=()=>editUser(i);
+      listDiv.appendChild(btn);
+    });
+  }
+
+  function editUser(index){
+    const user=sampleUsers[index];
+    document.getElementById('editUser').style.display='block';
+    document.getElementById('editUserName').textContent=user.name;
+    document.getElementById('editFullName').value=user.name;
+    document.getElementById('editPhone').value=user.phone;
+    document.getElementById('editEmail').value=user.email;
+    document.getElementById('editRoomRent').value=user.roomRent;
+    window.currentEditIndex=index;
+  }
+
+  function hideEdit(){
+    document.getElementById('editUser').style.display='none';
+  }
+
+  function saveChanges(){
+    const i = window.currentEditIndex;
+    sampleUsers[i].name = document.getElementById('editFullName').value;
+    sampleUsers[i].phone = document.getElementById('editPhone').value;
+    sampleUsers[i].email = document.getElementById('editEmail').value;
+    sampleUsers[i].roomRent = document.getElementById('editRoomRent').value;
+    alert("Changes saved successfully!");
+    hideEdit();
+    loadUsers();
+  }
+</script>
+
+</body>
+</html>
